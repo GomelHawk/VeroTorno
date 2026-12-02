@@ -1,0 +1,29 @@
+{
+  "name": "vero-torno",
+  "displayName": "VeroTorno",
+  "description": "Find. Click. Go. Lists your prompts in this session with the start of each answer, so one click takes you back to any of them.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Dmitry Koshelenko",
+    "url": "https://github.com/GomelHawk"
+  },
+  "homepage": "https://github.com/GomelHawk/VeroTorno",
+  "repository": "https://github.com/GomelHawk/VeroTorno",
+  "license": "MIT",
+  "keywords": [
+    "prompts",
+    "history",
+    "navigation",
+    "scroll",
+    "pane"
+  ],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "trigger": {
+      "type": "string",
+      "title": "What opens the pane",
+      "description": "Typed into the empty prompt box, opens the list of your prompts: two to four punctuation characters, not @@, ##, // or --.",
+      "default": "~~"
+    }
+  }
+}
