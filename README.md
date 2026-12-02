@@ -19,6 +19,12 @@ every prompt you sent in this session, newest first, each with the first sentenc
 Claude's answer. Click **Go**
 next to one and the chat jumps straight to it; **Latest** takes you back to the end.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/GomelHawk/VeroTorno/main/assets/promo.png"
+       alt="VeroTorno at work in Claude Code"
+       width="840">
+</p>
+
 ## What you get
 
 - **`~~` opens the list** when the prompt box is empty. With a draft in the box, run
