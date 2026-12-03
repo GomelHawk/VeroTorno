@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3 - 2026-12-03
+
+### Changed
+
+- **Copy takes the prompt cleaned and on one line**, its first 2,000 characters: no
+  control characters reach the clipboard, and a very long pasted prompt is not kept whole.
+
 ## 1.0.2 - 2026-12-03
 
 ### Changed

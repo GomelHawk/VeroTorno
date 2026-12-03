@@ -112,8 +112,8 @@ be read.
 **The desktop app.** Claude Code Desktop refuses a transcript scroll from a plugin
 (`transcript not scrollable here`, seen 2026-12-03). On the `desktop` surface the pane
 draws no Go and no Latest, `APP_NOTE` in their place, and a Copy button on each row:
-`$.ui.copy()` of the prompt's whole text (the row shows its first 200 characters), with a
-toast either way. Enter in the filter does nothing there.
+`$.ui.copy()` of `copyText()` - the prompt cleaned, on one line, its first 2,000
+characters (the row shows its first 200) - with a toast either way. Enter in the filter does nothing there.
 
 **Go.** `$.ui.scroll({ to: { requestId } })` (`goTo()`), answering the person's press -
 the press handler returns the scroll's promise, so the engine waits for it, where a

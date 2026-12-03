@@ -133,7 +133,7 @@ text on the clipboard, and paste it into the app's own search (`ctrl+f`).
 | `~~` in the empty prompt box | opens the list |
 | `/vero-torno` | opens the list and describes the plugin; your draft stays |
 | **Go** | scrolls the chat to that prompt (terminal) |
-| **Copy** | in the desktop app, in place of Go: copies that prompt's text |
+| **Copy** | in the desktop app, in place of Go: copies that prompt's text, on one line (its first 2,000 characters) |
 | **Latest** (`l`) | scrolls the chat to the end (terminal) |
 | typing in the box | filters the list |
 | Enter in the box | jumps to the newest row that matches |

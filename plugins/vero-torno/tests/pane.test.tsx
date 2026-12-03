@@ -177,7 +177,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
       expect(await pane.find({ key: 'vero-torno-latest' })).toBeUndefined()
       expect((await texts(pane)).some(t => t.startsWith('The desktop app does not let a plugin scroll the chat.'))).toBe(true)
       await pane.press({ key: 'vero-torno-copy-1' })
-      // the row shows the first 200 characters; the clipboard gets all of it
+      // the row shows the first 200 characters; the clipboard gets more of it, cleaned
       expect(seen.copied).toEqual([long])
       expect(seen.toasts).toEqual(['VeroTorno: the prompt is copied.'])
     })

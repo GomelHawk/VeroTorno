@@ -54,6 +54,13 @@ export function oneLine(text: string, max: number): string {
   return cleaned(line.slice(0, LOOKED_AT), max)
 }
 
+// A prompt's text for the clipboard: cleaned, on one line, its first COPY_CHARS characters
+// with no mark where it was cut - enough to search for, never the whole of a long paste.
+export const COPY_CHARS = 2000
+export function copyText(text: string): string {
+  return Array.from(cleaned(text.slice(0, LOOKED_AT), Infinity)).slice(0, COPY_CHARS).join('')
+}
+
 // The first sentence of a text, cleaned, on one line, cut to 140 characters.
 export function firstSentence(text: string): string {
   const flat = cleaned(text.slice(0, LOOKED_AT), Infinity)

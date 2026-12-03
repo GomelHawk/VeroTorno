@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { DEFAULT_TRIGGER, GO_TOAST, LOOKED_AT, cleaned, firstSentence, goTo, hayOf, keyOf, matches, norm, oneLine, promptOf, promptsOf, targetsOf, trigger, triggerOf } from '../hooks/history'
+import { COPY_CHARS, DEFAULT_TRIGGER, GO_TOAST, LOOKED_AT, cleaned, copyText, firstSentence, goTo, hayOf, keyOf, matches, norm, oneLine, promptOf, promptsOf, targetsOf, trigger, triggerOf } from '../hooks/history'
 import type { ApiLike } from '../hooks/history'
 
 // The pure rules, as tables: what ~~ is, which user texts are prompts, what the answer
@@ -370,5 +370,17 @@ describe('Go', () => {
   test('the reason is one short line, and an empty one adds nothing', async () => {
     expect(GO_TOAST.cannotScroll('')).toBe('VeroTorno: the chat cannot scroll there.')
     expect(GO_TOAST.cannotScroll(`no\u001b[2J surface\n${'x'.repeat(200)}`)).toBe(`VeroTorno: the chat cannot scroll there (${`no[2J surface${'x'.repeat(200)}`.slice(0, 80)}).`)
+  })
+})
+
+describe('what Copy takes', () => {
+  test('the prompt on one line, with no control characters', () => {
+    expect(copyText('fix the\x1b[31m login\x07 bug\n\nand the tests\ttoo')).toBe('fix the login bug and the tests too')
+  })
+
+  test('at most 2000 characters, with no mark at the cut', () => {
+    const got = copyText('x'.repeat(5000))
+    expect(got).toBe('x'.repeat(COPY_CHARS))
+    expect(COPY_CHARS).toBe(2000)
   })
 })

@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Pane, View } from '../types'
-import { goTo, hayOf, keyOf, matches, oneLine, promptsOf, targetsOf, trigger, triggerOf } from './history'
+import { copyText, goTo, hayOf, keyOf, matches, oneLine, promptsOf, targetsOf, trigger, triggerOf } from './history'
 import type { ApiLike, Prompt } from './history'
 import {
   MOVE_LABELS,
@@ -74,8 +74,8 @@ const MAX_KEPT = 1000
 // The list as last worked out, and what it was worked out from: a filter keystroke
 // draws the pane again and only filters it. A row keeps what it draws, the prompt's
 // `keyOf` for Go (a prompt typed mid-turn whose key no other listed prompt shares; else
-// ''), and what the filter looks in; never the whole prompt.
-type Row = Pick<Prompt, 'answer' | 'text'> & { n: number; line: string; target: string; key: string; hay: string }
+// ''), what Copy takes (`copyText`) and what the filter looks in; never the whole prompt.
+type Row = Pick<Prompt, 'answer'> & { n: number; line: string; copy: string; target: string; key: string; hay: string }
 let listed: { from: string; rows: Row[]; latest?: string } | undefined
 
 // A new session or turn starts from nothing, except where this copy came from: that is
@@ -363,7 +363,7 @@ export const register: Register = (on, config) => {
       // only a prompt typed mid-turn, alone with its key in the list, is looked up by its drawn row
       const keyFor = (one: Prompt, i: number) => (one.isMidTurn && alike.get(keys[i]!) === 1 ? keys[i]! : '')
       const rows = prompts
-        .map((one, i) => ({ n: i + 1, line: oneLine(one.text, 200), text: one.text, answer: one.answer, target: targets[i]!, key: keyFor(one, i), hay: hayOf(one) }))
+        .map((one, i) => ({ n: i + 1, line: oneLine(one.text, 200), copy: copyText(one.text), answer: one.answer, target: targets[i]!, key: keyFor(one, i), hay: hayOf(one) }))
         .reverse()
       listed = { from, rows, latest }
     }
@@ -409,7 +409,7 @@ export const register: Register = (on, config) => {
           <Box key={`${KEY}row-${one.n}`} flexDirection="column" marginTop={1}>
             <Box flexDirection="row" gap={1}>
               {isApp ? (
-                <Button key={`${KEY}copy-${one.n}`} onPress={copy(one.text)}>
+                <Button key={`${KEY}copy-${one.n}`} onPress={copy(one.copy)}>
                   Copy
                 </Button>
               ) : (
