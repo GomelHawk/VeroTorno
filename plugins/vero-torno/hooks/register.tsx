@@ -43,7 +43,14 @@ const TOAST = {
   error: 'VeroTorno could not do that.',
   unreadable: 'VeroTorno could not read the list of prompts.',
   paused: 'VeroTorno is paused: see the band above the prompt.',
+  copied: 'VeroTorno: the prompt is copied.',
+  notCopied: 'VeroTorno could not copy: this surface has no clipboard it can reach.',
 }
+
+// Claude Code Desktop does not let a plugin scroll the chat (`transcript not scrollable
+// here`): there the list has no Go and no Latest, says so, and offers Copy instead.
+const APP_NOTE =
+  "The desktop app does not let a plugin scroll the chat. Find the prompt here, then use the app's own search (ctrl+f) to reach it: Copy puts the prompt's text on the clipboard."
 
 const INITIAL: View = { source: { kind: 'dev' } }
 const view = atom({ plugin: 'vero-torno', key: 'view' } as const, INITIAL)
@@ -68,7 +75,7 @@ const MAX_KEPT = 1000
 // draws the pane again and only filters it. A row keeps what it draws, the prompt's
 // `keyOf` for Go (a prompt typed mid-turn whose key no other listed prompt shares; else
 // ''), and what the filter looks in; never the whole prompt.
-type Row = Pick<Prompt, 'answer'> & { n: number; line: string; target: string; key: string; hay: string }
+type Row = Pick<Prompt, 'answer' | 'text'> & { n: number; line: string; target: string; key: string; hay: string }
 let listed: { from: string; rows: Row[]; latest?: string } | undefined
 
 // A new session or turn starts from nothing, except where this copy came from: that is
@@ -356,7 +363,7 @@ export const register: Register = (on, config) => {
       // only a prompt typed mid-turn, alone with its key in the list, is looked up by its drawn row
       const keyFor = (one: Prompt, i: number) => (one.isMidTurn && alike.get(keys[i]!) === 1 ? keys[i]! : '')
       const rows = prompts
-        .map((one, i) => ({ n: i + 1, line: oneLine(one.text, 200), answer: one.answer, target: targets[i]!, key: keyFor(one, i), hay: hayOf(one) }))
+        .map((one, i) => ({ n: i + 1, line: oneLine(one.text, 200), text: one.text, answer: one.answer, target: targets[i]!, key: keyFor(one, i), hay: hayOf(one) }))
         .reverse()
       listed = { from, rows, latest }
     }
@@ -369,6 +376,12 @@ export const register: Register = (on, config) => {
       (target: string, block: 'start' | 'end' = 'start', key = '') =>
       () =>
         goTo(target || (drawnRows.get(key) ?? ''), block, args => $.ui.scroll(args), text => $.ui.toast(text)).catch(() => $.ui.toast(TOAST.error))
+    const isApp = e.surface === 'desktop'
+    const copy = (text: string) => () =>
+      $.ui
+        .copy({ text, surface: e.surface })
+        .then(done => $.ui.toast(done.isCopied ? TOAST.copied : TOAST.notCopied))
+        .catch(() => $.ui.toast(TOAST.error))
     return (
       <Box flexDirection="column">
         {'Input' in table && (
@@ -376,16 +389,17 @@ export const register: Register = (on, config) => {
             key={`${KEY}filter`}
             placeholder="type to filter prompts and answers"
             value={p.filter}
-            submitLabel="go"
+            {...(isApp ? {} : { submitLabel: 'go' })}
             autoFocus
             onInput={value => void update($, pane, cur => ({ ...cur, filter: value })).catch(() => $.ui.toast(TOAST.error))}
             onSubmit={value => {
-              const hit = all.find(one => matches(one.hay, value))
+              const hit = isApp ? undefined : all.find(one => matches(one.hay, value))
               return hit !== undefined ? go(hit.target, 'start', hit.key)() : undefined
             }}
           />
         )}
-        {listed.latest !== undefined && (
+        {isApp && <Text dimColor>{APP_NOTE}</Text>}
+        {!isApp && listed.latest !== undefined && (
           <Button key={`${KEY}latest`} hotkey="l" onPress={go(listed.latest, 'end')}>
             ⤓ Latest
           </Button>
@@ -394,9 +408,15 @@ export const register: Register = (on, config) => {
         {rows.map(one => (
           <Box key={`${KEY}row-${one.n}`} flexDirection="column" marginTop={1}>
             <Box flexDirection="row" gap={1}>
-              <Button key={`${KEY}go-${one.n}`} onPress={go(one.target, 'start', one.key)}>
-                Go
-              </Button>
+              {isApp ? (
+                <Button key={`${KEY}copy-${one.n}`} onPress={copy(one.text)}>
+                  Copy
+                </Button>
+              ) : (
+                <Button key={`${KEY}go-${one.n}`} onPress={go(one.target, 'start', one.key)}>
+                  Go
+                </Button>
+              )}
               <Text bold>
                 {one.n}. {one.line}
               </Text>

@@ -124,12 +124,17 @@ draft in the box). The pane opens with the keys in its filter box:
 those words; Enter jumps to the newest of them. Esc closes the pane. If the chat cannot
 be scrolled where you are, a short message says why.
 
+**In the desktop app** a plugin cannot scroll the chat, so the list has no **Go** and no
+**Latest** there. Use it to find the prompt, press **Copy** on its row to put the prompt's
+text on the clipboard, and paste it into the app's own search (`ctrl+f`).
+
 | Key or button | What it does |
 | :-- | :-- |
 | `~~` in the empty prompt box | opens the list |
 | `/vero-torno` | opens the list and describes the plugin; your draft stays |
-| **Go** | scrolls the chat to that prompt |
-| **Latest** (`l`) | scrolls the chat to the end |
+| **Go** | scrolls the chat to that prompt (terminal) |
+| **Copy** | in the desktop app, in place of Go: copies that prompt's text |
+| **Latest** (`l`) | scrolls the chat to the end (terminal) |
 | typing in the box | filters the list |
 | Enter in the box | jumps to the newest row that matches |
 | Esc | closes the pane |

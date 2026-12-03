@@ -2,7 +2,7 @@
   "name": "vero-torno",
   "displayName": "VeroTorno",
   "description": "Find. Click. Go. Lists your prompts in this session with the start of each answer, so one click takes you back to any of them.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": {
     "name": "Dmitry Koshelenko",
     "url": "https://github.com/GomelHawk"

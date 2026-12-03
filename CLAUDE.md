@@ -109,6 +109,12 @@ joined emoji together) a space, cut to length; one such character in a `Text` ma
 engine refuse the whole tree. The hook's `.catch` draws one dim line when the list cannot
 be read.
 
+**The desktop app.** Claude Code Desktop refuses a transcript scroll from a plugin
+(`transcript not scrollable here`, seen 2026-12-03). On the `desktop` surface the pane
+draws no Go and no Latest, `APP_NOTE` in their place, and a Copy button on each row:
+`$.ui.copy()` of the prompt's whole text (the row shows its first 200 characters), with a
+toast either way. Enter in the filter does nothing there.
+
 **Go.** `$.ui.scroll({ to: { requestId } })` (`goTo()`), answering the person's press -
 the press handler returns the scroll's promise, so the engine waits for it, where a
 `pressed()` fire-and-forget returns first and a strict surface may no longer count the

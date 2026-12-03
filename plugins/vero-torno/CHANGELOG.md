@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.2 - 2026-12-03
+
+### Changed
+
+- **In the desktop app the list has Copy instead of Go.** The app does not let a plugin
+  scroll the chat, so Go and Latest are not shown there. A note says so, and **Copy** puts a
+  prompt's whole text on the clipboard, to paste into the app's own search (`ctrl+f`).
+
 ## 1.0.1 - 2026-12-03
 
 ### Fixed

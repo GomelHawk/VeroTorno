@@ -27,7 +27,7 @@ const midTurn = (text: string): Message => ({
   content: [{ type: 'text', text: `<system-reminder>\nThe user sent a new message while you were working:\n${text}\n\nThis is how Claude Code surfaces it.\n</system-reminder>` }],
 })
 
-type World = { env?: Record<string, string>; messages?: Message[]; isUnreadable?: boolean; isStateDenied?: boolean; rewrite?: (text: string) => string }
+type World = { noClipboard?: boolean; env?: Record<string, string>; messages?: Message[]; isUnreadable?: boolean; isStateDenied?: boolean; rewrite?: (text: string) => string }
 
 function fakeWorld(on: On, world: World = {}) {
   const seen = {
@@ -37,6 +37,7 @@ function fakeWorld(on: On, world: World = {}) {
     writes: [] as string[],
     typed: [] as string[],
     commands: [] as string[],
+    copied: [] as string[],
   }
   mock.store(on, {})
   const clock = mock.clock(on)
@@ -83,6 +84,10 @@ function fakeWorld(on: On, world: World = {}) {
   on('ui.toast', ($, e) => {
     seen.toasts.push(e.text)
     return { value: undefined }
+  })
+  on('ui.copy', ($, e) => {
+    seen.copied.push(e.text)
+    return { value: world.noClipboard ? { isCopied: false, reason: 'unanswered' } : { isCopied: true } } as never
   })
   return { ...seen, clock }
 }
@@ -159,7 +164,31 @@ for (const surface of ['terminal', 'desktop'] as const) {
         '1. fix the login bug',
         '   ↳ Fixed it in auth.ts.',
       ])
-      expect((await pane.findAll({ type: 'Button' })).map(b => b.text)).toEqual(['⤓ Latest', 'Go', 'Go'])
+      expect((await pane.findAll({ type: 'Button' })).map(b => b.text)).toEqual(surface === 'desktop' ? ['Copy', 'Copy'] : ['⤓ Latest', 'Go', 'Go'])
+    })
+
+    test('in the desktop app: no Go and no Latest, a note says why, and Copy takes the whole prompt', async ($, on) => {
+      if (surface !== 'desktop') return
+      const long = `fix the login bug ${'and the rest of it '.repeat(20)}`.trim()
+      const seen = fakeWorld(on, { messages: [say('user', long, 'u0'), say('assistant', 'Fixed it.', 'a0')] })
+      await start($, surface)
+      const pane = await mountPane($, surface)
+      expect(await pane.find({ key: 'vero-torno-go-1' })).toBeUndefined()
+      expect(await pane.find({ key: 'vero-torno-latest' })).toBeUndefined()
+      expect((await texts(pane)).some(t => t.startsWith('The desktop app does not let a plugin scroll the chat.'))).toBe(true)
+      await pane.press({ key: 'vero-torno-copy-1' })
+      // the row shows the first 200 characters; the clipboard gets all of it
+      expect(seen.copied).toEqual([long])
+      expect(seen.toasts).toEqual(['VeroTorno: the prompt is copied.'])
+    })
+
+    test('in the desktop app a clipboard that cannot be reached: a toast says so', async ($, on) => {
+      if (surface !== 'desktop') return
+      const seen = fakeWorld(on, { noClipboard: true })
+      await start($, surface)
+      const pane = await mountPane($, surface)
+      await pane.press({ key: 'vero-torno-copy-1' })
+      expect(seen.toasts).toEqual(['VeroTorno could not copy: this surface has no clipboard it can reach.'])
     })
 
     test('control characters in a prompt or an answer: the pane still draws, every one gone', async ($, on) => {
@@ -232,6 +261,8 @@ for (const surface of ['terminal', 'desktop'] as const) {
     })
 
     test('Enter acts on the text it submits, not on the rows drawn last', async ($, on) => {
+      // Go is the terminal's: the desktop app does not let a plugin scroll the chat
+      if (surface === 'desktop') return
       const seen = fakeWorld(on, { messages: [say('user', 'old one', 'u1'), say('assistant', 'A.', 'a1'), midTurn('the late one'), say('assistant', 'B.', 'a2')] })
       await start($, surface)
       await mountPane($, surface)
@@ -311,6 +342,8 @@ for (const surface of ['terminal', 'desktop'] as const) {
     })
 
     test('Go on a prompt typed mid-turn: the toast until its row is drawn, then its row id', async ($, on) => {
+      // Go is the terminal's: the desktop app does not let a plugin scroll the chat
+      if (surface === 'desktop') return
       const seen = fakeWorld(on, { messages: [say('user', 'first', 'u1'), say('assistant', 'A.', 'a1'), midTurn('and the tests'), say('assistant', 'B.', 'a2')] })
       await start($, surface)
       await mountPane($, surface)
@@ -323,6 +356,8 @@ for (const surface of ['terminal', 'desktop'] as const) {
     })
 
     test('/clear with the pane open: no prompts, and the rows drawn before are forgotten', async ($, on) => {
+      // Go is the terminal's: the desktop app does not let a plugin scroll the chat
+      if (surface === 'desktop') return
       const world: World = { messages: [say('user', 'first', 'u1'), say('assistant', 'A.', 'a1'), midTurn('again'), say('assistant', 'B.', 'a2')] }
       const seen = fakeWorld(on, world)
       await start($, surface)
@@ -344,6 +379,8 @@ for (const surface of ['terminal', 'desktop'] as const) {
     })
 
     test('Go never goes to a row drawn under the same text as another prompt', async ($, on) => {
+      // Go is the terminal's: the desktop app does not let a plugin scroll the chat
+      if (surface === 'desktop') return
       const long = 'x'.repeat(100)
       const seen = fakeWorld(on, {
         messages: [
@@ -395,6 +432,8 @@ for (const surface of ['terminal', 'desktop'] as const) {
     })
 
     test('the rows drawn are kept for the last 1000 texts', { timeoutMs: 30_000 }, async ($, on) => {
+      // Go is the terminal's: the desktop app does not let a plugin scroll the chat
+      if (surface === 'desktop') return
       const seen = fakeWorld(on, { messages: [midTurn('row 0'), say('assistant', 'A.', 'a0'), midTurn('row 1000'), say('assistant', 'B.', 'a1')] })
       await start($, surface)
       for (let i = 0; i <= 1000; i++) await (await drawRow($, surface, `row ${i}`, `r${i}`)).unmount()
@@ -414,6 +453,8 @@ for (const surface of ['terminal', 'desktop'] as const) {
     })
 
     test("a stopped copy's hooks pass everything through and keep nothing", async ($, on) => {
+      // Go is the terminal's: the desktop app does not let a plugin scroll the chat
+      if (surface === 'desktop') return
       const world: World = {
         env: { VERO_TEST_ROOT: FOREIGN },
         messages: [say('user', 'first', 'u1'), say('assistant', 'A.', 'a1'), midTurn('late'), say('assistant', 'B.', 'a2')],
