@@ -216,7 +216,11 @@ export function matches(hay: string, filter: string): boolean {
 
 export const GO_TOAST = {
   notDrawn: 'VeroTorno cannot find that prompt in the chat. If you typed it while Claude was working, scroll near it once and press Go again.',
-  cannotScroll: 'VeroTorno: the chat cannot scroll there.',
+  // with the reason Claude Code gives, on one short line, so a surface that refuses names why
+  cannotScroll: (why: string) => {
+    const reason = [...why].filter(ch => ch >= ' ' && ch !== '\u007f').join('').trim().slice(0, 80)
+    return reason === '' ? 'VeroTorno: the chat cannot scroll there.' : `VeroTorno: the chat cannot scroll there (${reason}).`
+  },
 }
 
 // What Go does: scrolls the chat to the row, or says why it cannot.
@@ -228,5 +232,5 @@ export async function goTo(
 ): Promise<void> {
   if (target === '') return toast(GO_TOAST.notDrawn)
   const moved = await scroll({ to: { requestId: target }, block })
-  if (moved.deny !== undefined) toast(GO_TOAST.cannotScroll)
+  if (moved.deny !== undefined) toast(GO_TOAST.cannotScroll(moved.deny))
 }

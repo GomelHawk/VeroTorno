@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1 - 2026-12-03
+
+### Fixed
+
+- **Go and Latest wait for the chat to scroll**, so the move counts as part of your click
+  where Claude Code is strict about that.
+- When the chat cannot be scrolled, the message gives Claude Code's reason.
+
 ## 1.0.0 - 2026-12-02
 
 ### New

@@ -364,6 +364,11 @@ describe('Go', () => {
   })
 
   test('a scroll the chat refuses: the toast', async () => {
-    expect((await run('u1', { deny: 'not person-initiated' })).toasts).toEqual([GO_TOAST.cannotScroll])
+    expect((await run('u1', { deny: 'not person-initiated' })).toasts).toEqual(['VeroTorno: the chat cannot scroll there (not person-initiated).'])
+  })
+
+  test('the reason is one short line, and an empty one adds nothing', async () => {
+    expect(GO_TOAST.cannotScroll('')).toBe('VeroTorno: the chat cannot scroll there.')
+    expect(GO_TOAST.cannotScroll(`no\u001b[2J surface\n${'x'.repeat(200)}`)).toBe(`VeroTorno: the chat cannot scroll there (${`no[2J surface${'x'.repeat(200)}`.slice(0, 80)}).`)
   })
 })

@@ -109,7 +109,11 @@ joined emoji together) a space, cut to length; one such character in a `Text` ma
 engine refuse the whole tree. The hook's `.catch` draws one dim line when the list cannot
 be read.
 
-**Go.** `$.ui.scroll({ to: { requestId } })` (`goTo()`), answering the person's press: a
+**Go.** `$.ui.scroll({ to: { requestId } })` (`goTo()`), answering the person's press -
+the press handler returns the scroll's promise, so the engine waits for it, where a
+`pressed()` fire-and-forget returns first and a strict surface may no longer count the
+scroll as the person's own; a refusal toasts the engine's reason (`GO_TOAST.cannotScroll`,
+one line, 80 characters): a
 transcript row moves only then. The target is a stored row's `uuid`: rows carry it only
 on a read naming `last` or `after`, and it is the id the row's `UserMessage` drawing
 sees. `targetsOf()` matches prompts to user rows in order from the newest end, where the

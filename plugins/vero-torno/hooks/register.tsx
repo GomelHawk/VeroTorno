@@ -363,8 +363,12 @@ export const register: Register = (on, config) => {
     const all = listed.rows
     const rows = all.filter(one => matches(one.hay, p.filter))
     // a prompt typed mid-turn goes to the row drawn under its text, looked up at the press
-    const go = (target: string, block: 'start' | 'end' = 'start', key = '') =>
-      pressed($, () => goTo(target || (drawnRows.get(key) ?? ''), block, args => $.ui.scroll(args), text => $.ui.toast(text)))
+    // The press waits for the scroll (the promise is the handler's answer): Claude Code
+    // moves a transcript row only while the call answers the person's own input.
+    const go =
+      (target: string, block: 'start' | 'end' = 'start', key = '') =>
+      () =>
+        goTo(target || (drawnRows.get(key) ?? ''), block, args => $.ui.scroll(args), text => $.ui.toast(text)).catch(() => $.ui.toast(TOAST.error))
     return (
       <Box flexDirection="column">
         {'Input' in table && (

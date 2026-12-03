@@ -121,7 +121,8 @@ draft in the box). The pane opens with the keys in its filter box:
 
 **Press Go** on a row and the chat scrolls to that prompt, with Claude's answer under it.
 **Latest** scrolls back to the end. Type in the filter box to keep only the rows that hold
-those words; Enter jumps to the newest of them. Esc closes the pane.
+those words; Enter jumps to the newest of them. Esc closes the pane. If the chat cannot
+be scrolled where you are, a short message says why.
 
 | Key or button | What it does |
 | :-- | :-- |
